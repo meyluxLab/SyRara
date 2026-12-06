@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="emerald">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SyRara — Modern SSH VPN Client</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Vazirmatn:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #061214;
+      --card: #0b1d21;
+      --card-alt: #112a30;
+      --border: #1b3b42;
+      --text: #ecfdf5;
+      --muted: #84a9b0;
+      --accent: #10b981;
+      --accent-bright: #34d399;
+      --accent-glow: rgba(16, 185, 129, 0.22);
+      --btn-text: #041410;
+      --secondary-btn-bg: #112a30;
+      --secondary-btn-text: #ecfdf5;
+    }
+
+    html[data-theme="gold"] {
+      --bg: #fbf9f4;
+      --card: #ffffff;
+      --card-alt: #f2ece0;
+      --border: #dfd0a8;
+      --text: #1f1b14;
+      --muted: #7a7162;
+      --accent: #c2972b;
+      --accent-bright: #9a7418;
+      --accent-glow: rgba(194, 151, 43, 0.18);
+      --btn-text: #ffffff;
+      --secondary-btn-bg: #f2ece0;
+      --secondary-btn-text: #1f1b14;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Vazirmatn', 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      transition: background-color 0.3s ease, color 0.3s ease;
+      overflow-x: hidden;
+    }
+
+    html[dir="ltr"] body {
+      font-family: 'Inter', 'Vazirmatn', system-ui, -apple-system, sans-serif;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .glow-bg {
+      position: fixed;
+      top: -180px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 720px;
+      height: 420px;
+      background: radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Navbar */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 0;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.35rem;
+    }
+
+    .brand span.sub {
+      font-size: 0.75rem;
+      color: var(--accent-bright);
+      letter-spacing: 1px;
+      font-weight: 700;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 13px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pill-btn:hover {
+      border-color: var(--accent);
+      background: var(--card-alt);
+    }
+
+    /* Hero */
+    .hero {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 36px;
+      align-items: center;
+      padding: 42px 0 56px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--accent-bright);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 18px;
+    }
+
+    .badge-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+    }
+
+    .hero h1 {
+      font-size: clamp(1.9rem, 4vw, 2.85rem);
+      font-weight: 800;
+      line-height: 1.3;
+      margin-bottom: 16px;
+    }
+
+    .hero h1 .highlight {
+      color: var(--accent-bright);
+    }
+
+    .hero p {
+      color: var(--muted);
+      font-size: 1.05rem;
+      margin-bottom: 28px;
+      max-width: 540px;
+    }
+
+    .dl-group {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary,
+    .btn-secondary {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 13px 22px;
+      border-radius: 14px;
+      font-weight: 700;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      min-width: 205px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--btn-text);
+      box-shadow: 0 10px 25px var(--accent-glow);
+    }
+
+    .btn-secondary {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-primary:hover,
+    .btn-secondary:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+    }
+
+    .btn-title {
+      font-size: 0.98rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-meta {
+      font-size: 0.75rem;
+      opacity: 0.82;
+      font-weight: 500;
+      margin-top: 2px;
+    }
+
+    /* App Mockup Card */
+    .mockup {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+    }
+
+    .mock-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .mock-pill {
+      background: var(--card-alt);
+      border: 1px solid var(--border);
+      padding: 3px 10px;
+      border-radius: 8px;
+      color: var(--accent-bright);
+      font-weight: 700;
+      font-size: 0.75rem;
+    }
+
+    .mock-center {
+      background: var(--bg);
+      border-radius: 16px;
+      padding: 22px 16px;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    .mock-circle {
+      width: 86px;
+      height: 86px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: var(--btn-text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.88rem;
+      box-shadow: 0 0 0 10px var(--accent-glow);
+      margin: 12px 0;
+    }
+
+    .mock-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .stat-box {
+      background: var(--bg);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .stat-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--accent-bright);
+    }
+
+    .stat-val {
+      font-size: 1.05rem;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    /* Section */
+    .section {
+      padding: 36px 0;
+    }
+
+    .section-title {
+      font-size: 1.5rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .section-sub {
+      color: var(--muted);
+      margin-bottom: 24px;
+      font-size: 0.95rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .feature-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .feature-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    .f-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: var(--card-alt);
+      color: var(--accent-bright);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      margin-bottom: 12px;
+    }
+
+    .feature-card h3 {
+      font-size: 1.02rem;
+      margin-bottom: 6px;
+    }
+
+    .feature-card p {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    /* Guide */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    .guide-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+    }
+
+    .guide-card h3 {
+      margin-bottom: 12px;
+      color: var(--accent-bright);
+      font-size: 1.08rem;
+    }
+
+    .guide-card ol {
+      padding-inline-start: 20px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .guide-card li {
+      margin-bottom: 8px;
+    }
+
+    .note-box {
+      margin-top: 12px;
+      background: var(--card-alt);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.82rem;
+      color: var(--text);
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      margin-top: 40px;
+      padding: 24px 0 36px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    @media (max-width: 860px) {
+      .hero {
+        grid-template-columns: 1fr;
+        padding-top: 22px;
+      }
+      .grid-3, .grid-2 {
+        grid-template-columns: 1fr;
+      }
+      .btn-primary, .btn-secondary {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="glow-bg"></div>
+
+  <div class="container">
+    <header>
+      <a href="#" class="brand">
+        <!-- SyRara Mini Terminal+Lock SVG Icon -->
+        <svg width="34" height="34" viewBox="0 0 108 108" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="108" height="108" rx="26" fill="#071426"/>
+          <rect x="20" y="24" width="54" height="44" rx="9" fill="#0A1B33" stroke="#F8FAFC" stroke-width="5"/>
+          <path d="M32 38L42 46L32 54" stroke="#F8FAFC" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M47 54H58" stroke="#38BDF8" stroke-width="5" stroke-linecap="round"/>
+          <rect x="57" y="47" width="32" height="36" rx="7" fill="#071426"/>
+          <path d="M64 52V46C64 38 80 38 80 46V52" stroke="#E2E8F0" stroke-width="5" stroke-linecap="round"/>
+          <rect x="60" y="52" width="24" height="24" rx="6" fill="#0EA5E9"/>
+          <circle cx="72" cy="62" r="3.2" fill="#071426"/>
+          <path d="M72 64V69" stroke="#071426" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+        <span>SyRara <span class="sub">SSH</span></span>
+      </a>
+
+      <div class="nav-actions">
+        <button class="pill-btn" id="themeBtn" onclick="toggleTheme()">
+          <span id="themeLabel" data-fa="تم: سفید و طلایی" data-en="Theme: White & Gold">تم: سفید و طلایی</span>
+        </button>
+        <button class="pill-btn" onclick="toggleLang()">
+          <span id="langLabel">EN</span>
+        </button>
+        <a id="repoLink" href="https://github.com" target="_blank" class="pill-btn">
+          GitHub ↗
+        </a>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div>
+        <div class="badge">
+          <span class="badge-dot"></span>
+          <span id="versionBadge" data-fa="نسخه v1.0.0 • رایگان و پرسرعت" data-en="v1.0.0 • Fast & Free">نسخه v1.0.0 • رایگان و پرسرعت</span>
+        </div>
+
+        <h1 data-fa="اتصال امن و پرسرعت با تانل <span class='highlight'>SSH</span> روی ویندوز و اندروید"
+            data-en="Fast & Secure <span class='highlight'>SSH Tunnel</span> for Windows & Android">
+          اتصال امن و پرسرعت با تانل <span class="highlight">SSH</span> روی ویندوز و اندروید
+        </h1>
+
+        <p data-fa="کلاینت اختصاصی، مدرن و مینیمال برای سرورهای SSH شخصی شما؛ مجهز به TUN Mode، کیل‌سوئیچ واقعی، DNS فوق‌سریع FakeIP و نمایش زنده ترافیک مصرفی."
+           data-en="A sleek, lightweight SSH VPN client for your own VPS. Built with full-device TUN Mode, Kill Switch, instant FakeIP DNS, and real-time traffic graphs.">
+          کلاینت اختصاصی، مدرن و مینیمال برای سرورهای SSH شخصی شما؛ مجهز به TUN Mode، کیل‌سوئیچ واقعی، DNS فوق‌سریع FakeIP و نمایش زنده ترافیک مصرفی.
+        </p>
+
+        <div class="dl-group">
+          <a id="winDownload" href="#" class="btn-primary">
+            <span class="btn-title">💻 <span data-fa="دانلود نسخه ویندوز" data-en="Download for Windows">دانلود نسخه ویندوز</span></span>
+            <span class="btn-meta" id="winMeta" data-fa="ویندوز ۱۰ و ۱۱ (۶۴ بیتی) • ZIP" data-en="Windows 10/11 (64-bit) • Portable ZIP">ویندوز ۱۰ و ۱۱ (۶۴ بیتی) • ZIP</span>
+          </a>
+
+          <a id="apkDownload" href="#" class="btn-secondary">
+            <span class="btn-title">📱 <span data-fa="دانلود نسخه اندروید" data-en="Download for Android">دانلود نسخه اندروید</span></span>
+            <span class="btn-meta" id="apkMeta" data-fa="اندروید ۱۰ به بالا • فایل APK" data-en="Android 10+ • Signed APK">اندروید ۱۰ به بالا • فایل APK</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="mockup">
+        <div class="mock-top">
+          <span><strong>SyRara</strong> SSH</span>
+          <span class="mock-pill" data-fa="CONNECTED" data-en="CONNECTED">CONNECTED</span>
+        </div>
+        <div class="mock-center">
+          <div style="font-size: 0.78rem; color: var(--muted);" data-fa="سرور فعال • TUN Mode" data-en="Active Server • TUN Mode">سرور فعال • TUN Mode</div>
+          <div class="mock-circle">ACTIVE</div>
+          <div style="font-size: 0.78rem; color: var(--accent-bright); font-weight: 700;">Ping: 68 ms • IPv4 Verified</div>
+        </div>
+        <div class="mock-stats">
+          <div class="stat-box">
+            <div class="stat-label">↓ DOWNLOAD</div>
+            <div class="stat-val">12.4 MB/s</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">↑ UPLOAD</div>
+            <div class="stat-val">3.8 MB/s</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title" data-fa="چرا SyRara؟" data-en="Why SyRara?">چرا SyRara؟</h2>
+      <p class="section-sub" data-fa="طراحی شده برای سرعت بالا، امنیت کامل و سادگی استفاده" data-en="Built for maximum speed, zero leaks, and clean minimal design">طراحی شده برای سرعت بالا، امنیت کامل و سادگی استفاده</p>
+
+      <div class="grid-3">
+        <div class="feature-card">
+          <div class="f-icon">⚡</div>
+          <h3 data-fa="حالت TUN و System Proxy" data-en="TUN Mode & System Proxy">حالت TUN و System Proxy</h3>
+          <p data-fa="عبور کل ترافیک سیستم و برنامه‌ها در حالت TUN، یا اتصال سریع مرورگر در حالت پروکسی سیستم." data-en="Route every app through TUN Mode on Windows & Android, or use auto-configured System Proxy.">عبور کل ترافیک سیستم و برنامه‌ها در حالت TUN، یا اتصال سریع مرورگر در حالت پروکسی سیستم.</p>
+        </div>
+
+        <div class="feature-card">
+          <div class="f-icon">🚀</div>
+          <h3 data-fa="افزایش سرعت با FakeIP" data-en="FakeIP Speed Boost">افزایش سرعت با FakeIP</h3>
+          <p data-fa="پاسخ‌دهی آنی DNS و مسدودسازی QUIC برای باز شدن بسیار سریع وب‌سایت‌ها و شبکه‌های اجتماعی." data-en="Instant local DNS resolution with FakeIP & mapdns plus QUIC blocking for snappy browsing.">پاسخ‌دهی آنی DNS و مسدودسازی QUIC برای باز شدن بسیار سریع وب‌سایت‌ها و شبکه‌های اجتماعی.</p>
+        </div>
+
+        <div class="feature-card">
+          <div class="f-icon">🛡️</div>
+          <h3 data-fa="کیل‌سوئیچ واقعی (Kill Switch)" data-en="Real Kill Switch">کیل‌سوئیچ واقعی (Kill Switch)</h3>
+          <p data-fa="در صورت قطع ناگهانی تانل SSH، اینترنت را مسدود می‌کند تا آی‌پی واقعی شما هرگز لو نرود." data-en="Locks outbound traffic via Windows Firewall or Android Always-On VPN if the tunnel drops.">در صورت قطع ناگهانی تانل SSH، اینترنت را مسدود می‌کند تا آی‌پی واقعی شما هرگز لو نرود.</p>
+        </div>
+
+        <div class="feature-card">
+          <div class="f-icon">📊</div>
+          <h3 data-fa="نمودار زنده ترافیک و پینگ" data-en="Live Traffic & Ping">نمودار زنده ترافیک و پینگ</h3>
+          <p data-fa="نمایش لحظه‌ای سرعت دانلود/آپلود، حجم کل مصرفی، تست پینگ واقعی و کشورِ آی‌پی متصل‌شده." data-en="Monitor live upload/download graphs, session usage, real latency, and connected IPv4 country.">نمایش لحظه‌ای سرعت دانلود/آپلود، حجم کل مصرفی، تست پینگ واقعی و کشورِ آی‌پی متصل‌شده.</p>
+        </div>
+
+        <div class="feature-card">
+          <div class="f-icon">🔑</div>
+          <h3 data-fa="پسورد و Private Key" data-en="Password & Private Key">پسورد و Private Key</h3>
+          <p data-fa="پشتیبانی از ذخیره چندین سرور و اتصال با رمز عبور یا کلید خصوصی SSH همراه با اتصال مجدد خودکار." data-en="Save multiple server profiles and authenticate via password or SSH private keys with auto-reconnect.">پشتیبانی از ذخیره چندین سرور و اتصال با رمز عبور یا کلید خصوصی SSH همراه با اتصال مجدد خودکار.</p>
+        </div>
+
+        <div class="feature-card">
+          <div class="f-icon">🎨</div>
+          <h3 data-fa="تم‌های مدرن و مینیمال" data-en="Curated Modern Themes">تم‌های مدرن و مینیمال</h3>
+          <p data-fa="دارای ۱۲ تم در ویندوز و ۷ تم در اندروید؛ از جمله سفید و طلایی، سرمه‌ای-زمردی و نورد اسکاندیناوی." data-en="12 Windows themes & 7 Android themes including Emerald Night, White & Gold, and Nord Frost.">دارای ۱۲ تم در ویندوز و ۷ تم در اندروید؛ از جمله سفید و طلایی، سرمه‌ای-زمردی و نورد اسکاندیناوی.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title" data-fa="راهنمای نصب سریع" data-en="Quick Start Guide">راهنمای نصب سریع</h2>
+      <p class="section-sub" data-fa="تنها در چند ثانیه روی سیستم یا گوشی خود راه‌اندازی کنید" data-en="Get connected in seconds on desktop or mobile">تنها در چند ثانیه روی سیستم یا گوشی خود راه‌اندازی کنید</p>
+
+      <div class="grid-2">
+        <div class="guide-card">
+          <h3 data-fa="💻 راهنمای ویندوز" data-en="💻 Windows Setup">💻 راهنمای ویندوز</h3>
+          <ol>
+            <li data-fa="فایل ZIP ویندوز را دانلود کرده و تمام ۳ فایل داخلش را در یک پوشه (مثلاً C:\SyRara) استخراج کنید." data-en="Download the Windows ZIP and extract all 3 files into a folder.">فایل ZIP ویندوز را دانلود کرده و تمام ۳ فایل داخلش را در یک پوشه (مثلاً C:\SyRara) استخراج کنید.</li>
+            <li data-fa="فایل SyRara.exe را اجرا کنید و در تب Servers اطلاعات سرور SSH خود را وارد و ذخیره کنید." data-en="Run SyRara.exe, enter your SSH server credentials in the Servers tab, and save.">فایل SyRara.exe را اجرا کنید و در تب Servers اطلاعات سرور SSH خود را وارد و ذخیره کنید.</li>
+            <li data-fa="برای حالت TUN Mode و Kill Switch روی دکمه Admin در بالای برنامه کلیک کنید و بعد Connect بزنید." data-en="Click Admin at the top if you want TUN Mode or Kill Switch, then hit Connect.">برای حالت TUN Mode و Kill Switch روی دکمه Admin در بالای برنامه کلیک کنید و بعد Connect بزنید.</li>
+          </ol>
+        </div>
+
+        <div class="guide-card">
+          <h3 data-fa="📱 راهنمای اندروید" data-en="📱 Android Setup">📱 راهنمای اندروید</h3>
+          <ol>
+            <li data-fa="فایل SyRara.apk را دانلود و روی گوشی خود باز کنید." data-en="Download and open SyRara.apk on your Android device.">فایل SyRara.apk را دانلود و روی گوشی خود باز کنید.</li>
+            <li data-fa="در تب Servers مشخصات سرور SSH خود را وارد کرده و Save Settings را بزنید." data-en="Enter your SSH server details in Servers and tap Save Settings.">در تب Servers مشخصات سرور SSH خود را وارد کرده و Save Settings را بزنید.</li>
+            <li data-fa="دکمه CONNECT را بزنید و درخواست دسترسی VPN گوشی را تایید کنید." data-en="Tap CONNECT and approve the Android VPN permission prompt.">دکمه CONNECT را بزنید و درخواست دسترسی VPN گوشی را تایید کنید.</li>
+          </ol>
+          <div class="note-box" data-fa="نکته: اگر هنگام نصب پیام Google Play Protect نمایش داده شد، روی «Scan app» (اسکن برنامه) یا «More details -> Install anyway» بزنید." data-en="Note: If Google Play Protect asks to scan the APK on first install, tap Scan app or More details → Install anyway.">
+            نکته: اگر هنگام نصب پیام Google Play Protect نمایش داده شد، روی «Scan app» (اسکن برنامه) یا «More details -> Install anyway» بزنید.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <span>SyRara SSH Client</span>
+      <a id="releasesFooterLink" href="https://github.com" target="_blank" data-fa="مشاهده تمام نسخه‌ها در گیت‌هاب ↗" data-en="All Releases on GitHub ↗">مشاهده تمام نسخه‌ها در گیت‌هاب ↗</a>
+    </footer>
+  </div>
+
+  <script>
+    // در صورت استفاده روی دامنه شخصی، نام کاربری گیت‌هاب خود را اینجا بنویسید (در گیت‌هاب‌پیج خودکار تشخیص داده می‌شود)
+    const MANUAL_GITHUB_USER = "";
+    const MANUAL_REPO_NAME = "SyRara";
+
+    let currentLang = "fa";
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      const isGold = html.getAttribute("data-theme") === "gold";
+      html.setAttribute("data-theme", isGold ? "emerald" : "gold");
+      localStorage.setItem("syrara_web_theme", isGold ? "emerald" : "gold");
+      updateThemeBtnText();
+    }
+
+    function updateThemeBtnText() {
+      const isGold = document.documentElement.getAttribute("data-theme") === "gold";
+      const lbl = document.getElementById("themeLabel");
+      if (currentLang === "fa") {
+        lbl.textContent = isGold ? "تم: سرمه‌ای زمردی" : "تم: سفید و طلایی";
+      } else {
+        lbl.textContent = isGold ? "Theme: Emerald" : "Theme: White & Gold";
+      }
+    }
+
+    function toggleLang() {
+      currentLang = currentLang === "fa" ? "en" : "fa";
+      const html = document.documentElement;
+      html.lang = currentLang;
+      html.dir = currentLang === "fa" ? "rtl" : "ltr";
+      document.getElementById("langLabel").textContent = currentLang === "fa" ? "EN" : "FA";
+
+      document.querySelectorAll("[data-fa][data-en]").forEach((el) => {
+        el.innerHTML = el.getAttribute("data-" + currentLang);
+      });
+      updateThemeBtnText();
+    }
+
+    async function loadLatestRelease() {
+      const hostParts = window.location.hostname.split(".");
+      const pathParts = window.location.pathname.split("/").filter(Boolean);
+      const user = MANUAL_GITHUB_USER || (hostParts.length >= 3 && hostParts[1] === "github" ? hostParts[0] : "");
+      const repo = pathParts.length > 0 ? pathParts[0] : MANUAL_REPO_NAME;
+
+      if (!user) return;
+
+      const repoUrl = `https://github.com/${user}/${repo}`;
+      const latestUrl = `${repoUrl}/releases/latest`;
+      document.getElementById("repoLink").href = repoUrl;
+      document.getElementById("releasesFooterLink").href = latestUrl;
+      document.getElementById("winDownload").href = latestUrl;
+      document.getElementById("apkDownload").href = latestUrl;
+
+      try {
+        const res = await fetch(`https://api.github.com/repos/${user}/${repo}/releases/latest`);
+        if (!res.ok) return;
+        const data = await res.json();
+
+        if (data.tag_name) {
+          const badge = document.getElementById("versionBadge");
+          badge.setAttribute("data-fa", `نسخه ${data.tag_name} • رایگان و پرسرعت`);
+          badge.setAttribute("data-en", `${data.tag_name} • Fast & Free`);
+          badge.textContent = currentLang === "fa" ? badge.getAttribute("data-fa") : badge.getAttribute("data-en");
+        }
+
+        const assets = data.assets || [];
+        const winAsset = assets.find((a) => a.name.toLowerCase().endsWith(".zip") || a.name.toLowerCase().endsWith(".exe"));
+        const apkAsset = assets.find((a) => a.name.toLowerCase().endsWith(".apk"));
+
+        if (winAsset) {
+          document.getElementById("winDownload").href = winAsset.browser_download_url;
+          const mb = (winAsset.size / (1024 * 1024)).toFixed(1);
+          const meta = document.getElementById("winMeta");
+          meta.setAttribute("data-fa", `${winAsset.name} • ${mb} MB`);
+          meta.setAttribute("data-en", `${winAsset.name} • ${mb} MB`);
+          meta.textContent = `${winAsset.name} • ${mb} MB`;
+        }
+
+        if (apkAsset) {
+          document.getElementById("apkDownload").href = apkAsset.browser_download_url;
+          const mb = (apkAsset.size / (1024 * 1024)).toFixed(1);
+          const meta = document.getElementById("apkMeta");
+          meta.setAttribute("data-fa", `${apkAsset.name} • ${mb} MB`);
+          meta.setAttribute("data-en", `${apkAsset.name} • ${mb} MB`);
+          meta.textContent = `${apkAsset.name} • ${mb} MB`;
+        }
+      } catch (_) {}
+    }
+
+    (function init() {
+      const savedTheme = localStorage.getItem("syrara_web_theme");
+      if (savedTheme === "gold" || savedTheme === "emerald") {
+        document.documentElement.setAttribute("data-theme", savedTheme);
+      }
+      updateThemeBtnText();
+      loadLatestRelease();
+    })();
+  </script>
+</body>
+</html>
